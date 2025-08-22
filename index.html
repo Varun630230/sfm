@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Financial Management</title>
+</head>
+<body style="font-family:Arial; text-align:center;">
+  <h1>💰 Student Financial Management</h1>
+
+  <form id="studentForm">
+    Name: <input type="text" id="name" required><br><br>
+    Roll No: <input type="text" id="roll" required><br><br>
+    Total Fees: <input type="number" id="total" required><br><br>
+    Fees Paid: <input type="number" id="paid" value="0"><br><br>
+    <button type="submit">Add Student</button>
+  </form>
+
+  <h2>All Students</h2>
+  <table border="1" align="center">
+    <thead>
+      <tr>
+        <th>Name</th><th>Roll</th><th>Paid</th><th>Total</th><th>Due</th>
+      </tr>
+    </thead>
+    <tbody id="studentTable"></tbody>
+  </table>
+
+  <script>
+    const form = document.getElementById("studentForm");
+    const table = document.getElementById("studentTable");
+
+    async function loadStudents() {
+      const res = await fetch("/students");
+      const students = await res.json();
+      table.innerHTML = "";
+      students.forEach(s => {
+        table.innerHTML += `<tr>
+          <td>${s.name}</td>
+          <td>${s.roll}</td>
+          <td>${s.paid}</td>
+          <td>${s.total}</td>
+          <td>${s.total - s.paid}</td>
+        </tr>`;
+      });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById("name").value,
+        roll: document.getElementById("roll").value,
+        total: Number(document.getElementById("total").value),
+        paid: Number(document.getElementById("paid").value)
+      };
+      await fetch("/students", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(data)
+      });
+      form.reset();
+      loadStudents();
+    });
+
+    loadStudents();
+  </script>
+</body>
+</html>
